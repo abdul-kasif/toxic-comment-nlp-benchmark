@@ -1,4 +1,6 @@
 import re
+import unicodedata
+import zlib
 from collections import Counter
 from collections.abc import Iterable
 
@@ -11,22 +13,88 @@ TOKEN_PATTERN = re.compile(
     flags=re.UNICODE,
 )
 
+# Common Cyrillic/Greek lookalike characters used to evade word filters
+HOMOGLYPH_TABLE = str.maketrans(
+    {
+        "а": "a",
+        "е": "e",
+        "о": "o",
+        "р": "p",
+        "с": "c",
+        "х": "x",
+        "у": "y",
+        "і": "i",
+        "ј": "j",
+        "ѕ": "s",
+        "А": "A",
+        "Е": "E",
+        "О": "O",
+        "Р": "P",
+        "С": "C",
+        "Х": "X",
+        "У": "Y",
+        "І": "I",
+        "Ј": "J",
+        "Ѕ": "S",
+    }
+)
 
-def tokenize(text: str, lowercase: bool = False) -> list[str]:
+REPEAT_PATTERN = re.compile(r"(.)\1{2,}")
+
+
+def normalize_text(text: str) -> str:
+    """Normalize homoglyphs, strip accents/diacritics, and collapse 3+ char repeats."""
+    text = text.translate(HOMOGLYPH_TABLE)
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+    text = REPEAT_PATTERN.sub(r"\1\1", text)
+    return text
+
+
+def tokenize(text: str, lowercase: bool = False, normalize: bool = False) -> list[str]:
     if not isinstance(text, str):
         raise TypeError("Input text must be a string.")
+    if normalize:
+        text = normalize_text(text)
     if lowercase:
         text = text.lower()
     return TOKEN_PATTERN.findall(text)
 
 
+def extract_subword_hashes(
+    token: str,
+    num_buckets: int = 50_000,
+    max_ngrams: int = 12,
+) -> list[int]:
+    """Extract deterministic char 3/4-gram hashes in [1, num_buckets], padded with 0."""
+    wrapped = f"<{token}>"
+    ngrams: list[str] = []
+    for n in (3, 4):
+        if len(wrapped) >= n:
+            for i in range(len(wrapped) - n + 1):
+                ngrams.append(wrapped[i : i + n])
+
+    if not ngrams:
+        ngrams = [wrapped]
+
+    hashes = [
+        (zlib.crc32(ng.encode("utf-8")) % num_buckets) + 1 for ng in ngrams[:max_ngrams]
+    ]
+    if len(hashes) < max_ngrams:
+        hashes.extend([0] * (max_ngrams - len(hashes)))
+    return hashes
+
+
 class Vocabulary:
-    def __init__(self, tokens: list[str], lowercase: bool = False):
+    def __init__(
+        self, tokens: list[str], lowercase: bool = False, normalize: bool = False
+    ):
         self.itos = list(tokens)
         self.stoi = {token: idx for idx, token in enumerate(self.itos)}
         self.pad_id = self.stoi[PAD_TOKEN]
         self.unk_id = self.stoi[UNK_TOKEN]
         self.lowercase = lowercase
+        self.normalize = normalize
 
     def __len__(self) -> int:
         return len(self.stoi)
@@ -49,6 +117,7 @@ def build_vocabulary(
     min_freq: int = 2,
     max_vocab_size: int | None = 30_000,
     lowercase: bool = False,
+    normalize: bool = False,
 ) -> Vocabulary:
     if min_freq < 1:
         raise ValueError("min_freq must be at least 1.")
@@ -57,7 +126,7 @@ def build_vocabulary(
 
     token_counts: Counter[str] = Counter()
     for text in texts:
-        token_counts.update(tokenize(text, lowercase=lowercase))
+        token_counts.update(tokenize(text, lowercase=lowercase, normalize=normalize))
 
     filtered = [
         (token, freq) for token, freq in token_counts.items() if freq >= min_freq
@@ -70,4 +139,5 @@ def build_vocabulary(
     return Vocabulary(
         SPECIAL_TOKENS + [token for token, _ in filtered],
         lowercase=lowercase,
+        normalize=normalize,
     )

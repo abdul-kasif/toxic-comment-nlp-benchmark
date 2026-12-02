@@ -2,6 +2,15 @@ import torch
 from torch import nn
 
 
+def _forward_batch(model: nn.Module, batch: dict, device: torch.device) -> torch.Tensor:
+    input_ids = batch["input_ids"].to(device, non_blocking=True)
+    lengths = batch["lengths"]
+    if "subword_ids" in batch:
+        subword_ids = batch["subword_ids"].to(device, non_blocking=True)
+        return model(input_ids, lengths, subword_ids)
+    return model(input_ids, lengths)
+
+
 def train_one_epoch(
     model: nn.Module,
     dataloader,
@@ -16,12 +25,10 @@ def train_one_epoch(
     total_samples = 0
 
     for batch in dataloader:
-        input_ids = batch["input_ids"].to(device)
-        lengths = batch["lengths"]
-        labels = batch["labels"].to(device)
+        labels = batch["labels"].to(device, non_blocking=True)
 
         optimizer.zero_grad()
-        logits = model(input_ids, lengths)
+        logits = _forward_batch(model, batch, device)
         loss = criterion(logits, labels)
         loss.backward()
 
@@ -51,11 +58,8 @@ def evaluate(
 
     with torch.no_grad():
         for batch in dataloader:
-            input_ids = batch["input_ids"].to(device)
-            lengths = batch["lengths"]
-            labels = batch["labels"].to(device)
-
-            logits = model(input_ids, lengths)
+            labels = batch["labels"].to(device, non_blocking=True)
+            logits = _forward_batch(model, batch, device)
             loss = criterion(logits, labels)
 
             batch_size = labels.size(0)
@@ -76,10 +80,7 @@ def predict(
 
     with torch.no_grad():
         for batch in dataloader:
-            input_ids = batch["input_ids"].to(device)
-            lengths = batch["lengths"]
-            logits = model(input_ids, lengths)
-
+            logits = _forward_batch(model, batch, device)
             all_labels.append(batch["labels"].cpu())
             all_probs.append(torch.sigmoid(logits).cpu())
 
