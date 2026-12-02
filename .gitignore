@@ -35,8 +35,8 @@ data/processed/*
 # *.h5
 # *.onnx
 # *.pkl
-# *.joblib
-# models/
+*.joblib
+models/
 # checkpoints/
 # logs/
 # wandb/

@@ -1,0 +1,2 @@
+timestamp,run_id,split,mean_pr_auc,toxic,severe_toxic,obscene,threat,insult,identity_hate,notes
+2026-12-02 10:11:25,01_tfidf_word,val,0.629463,0.870082,0.445702,0.88117,0.36933,0.780099,0.430393,"max_features=30k, ngram=(1,1), sublinear_tf=True, stop_words=None"
