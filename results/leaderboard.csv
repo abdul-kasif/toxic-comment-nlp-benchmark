@@ -4,3 +4,5 @@ timestamp,run_id,split,mean_pr_auc,toxic,severe_toxic,obscene,threat,insult,iden
 2026-12-02 10:41:44,03_bilstm_baseline,val,0.584726,0.876751,0.494519,0.887557,0.224626,0.782842,0.24206,"emb=100, hid=128, bs=64, lr=0.001, best_epoch=5"
 2026-12-02 12:44:51,04_bilstm_pooling,val,0.616907,0.888674,0.468568,0.894042,0.299557,0.786989,0.363612,"max+mean pool, emb=100, hid=128, bs=64, lr=0.001, best_epoch=7"
 2026-12-02 14:06:42,05_bilstm_attention,val,0.673576,0.894807,0.466675,0.906883,0.513872,0.812426,0.446794,"BiLSTM+MHA(4h)+Res+LN+Pool, emb=128, hid=128, tok_drop=0.1, AdamW(wd=0.01), OneCycleLR, best_epoch=6"
+2026-12-02 14:20:26,02_tfidf_word_char,test,0.620005,0.783817,0.327089,0.798925,0.49635,0.739079,0.574772,Final locked test evaluation
+2026-12-02 14:20:51,05_bilstm_attention,test,0.594409,0.76898,0.326684,0.760435,0.469344,0.718702,0.52231,Final locked test evaluation (best_epoch=6)
