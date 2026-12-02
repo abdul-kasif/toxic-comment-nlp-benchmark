@@ -63,8 +63,8 @@ def tokenize(text: str, lowercase: bool = False, normalize: bool = False) -> lis
 
 def extract_subword_hashes(
     token: str,
-    num_buckets: int = 50_000,
-    max_ngrams: int = 12,
+    num_buckets: int = 10_000,
+    max_ngrams: int = 24,
 ) -> list[int]:
     """Extract deterministic char 3/4-gram hashes in [1, num_buckets], padded with 0."""
     wrapped = f"<{token}>"

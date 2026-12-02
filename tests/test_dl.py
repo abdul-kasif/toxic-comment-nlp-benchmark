@@ -9,6 +9,7 @@ from src.dl.model import (
     ToxicCommentBiLSTMAttention,
     ToxicCommentBiLSTMPooled,
     ToxicCommentBiLSTMSubwordAttention,
+    ToxicCommentBiLSTMFastTextAttention,
 )
 from src.dl.text import build_vocabulary, normalize_text
 
@@ -164,6 +165,45 @@ def test_bilstm_subword_attention_handles_empty_comment():
         vocab_size=len(vocab),
         num_subword_buckets=1000,
         embedding_dim=16,
+        hidden_size=8,
+        num_heads=4,
+    )
+    logits = model(batch["input_ids"], batch["lengths"], batch["subword_ids"])
+
+    assert logits.shape == (4, 6)
+    assert torch.isfinite(logits).all()
+
+
+def test_bilstm_fasttext_attention_forward():
+    torch.manual_seed(42)
+    df = pd.DataFrame(
+        {
+            "comment_text": ["аṣṣhole fuckd shitbreath", "", "   ", "nice edit"],
+            **{col: [1, 0, 0, 0] for col in LABEL_COLUMNS},
+        }
+    )
+    vocab = build_vocabulary(
+        df["comment_text"], min_freq=1, lowercase=True, normalize=True
+    )
+    dataset = ToxicCommentDataset(
+        df,
+        vocab,
+        max_length=20,
+        use_subwords=True,
+        num_subword_buckets=1000,
+        max_ngrams=24,
+    )
+    loader = DataLoader(dataset, batch_size=4, collate_fn=collate_fn)
+
+    dummy_emb = torch.randn(len(vocab), 300)
+    dummy_emb[vocab.pad_id] = 0.0
+
+    batch = next(iter(loader))
+    model = ToxicCommentBiLSTMFastTextAttention(
+        vocab_size=len(vocab),
+        pretrained_embeddings=dummy_emb,
+        num_subword_buckets=1000,
+        subword_dim=32,
         hidden_size=8,
         num_heads=4,
     )

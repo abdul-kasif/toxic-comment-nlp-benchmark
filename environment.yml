@@ -16,6 +16,7 @@ dependencies:
   - numpy
   - pandas
   - scipy
+  - gensim
 
   # Classical Machine Learning
   - scikit-learn
@@ -31,3 +32,5 @@ dependencies:
 
   # Utilities
   - pyyaml
+  - pytest
+  - ruff

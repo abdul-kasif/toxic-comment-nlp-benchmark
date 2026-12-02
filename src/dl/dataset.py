@@ -16,8 +16,8 @@ class ToxicCommentDataset(Dataset):
         max_length: int = 300,
         token_dropout_prob: float = 0.0,
         use_subwords: bool = False,
-        num_subword_buckets: int = 50_000,
-        max_ngrams: int = 12,
+        num_subword_buckets: int = 10_000,
+        max_ngrams: int = 24,
     ):
         if max_length < 1:
             raise ValueError("max_length must be at least 1.")

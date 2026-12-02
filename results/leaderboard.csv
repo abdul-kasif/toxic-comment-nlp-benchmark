@@ -8,3 +8,5 @@ timestamp,run_id,split,mean_pr_auc,toxic,severe_toxic,obscene,threat,insult,iden
 2026-12-02 14:20:51,05_bilstm_attention,test,0.594409,0.76898,0.326684,0.760435,0.469344,0.718702,0.52231,Final locked test evaluation (best_epoch=6)
 2026-12-02 15:23:51,07_bilstm_subword_attention,val,0.670969,0.902932,0.449093,0.919377,0.408813,0.822563,0.523037,"Norm+Subword(50k)+BiLSTM+MHA(4h)+Res+LN+Pool, emb=128, hid=128, tok_drop=0.1, AdamW, OneCycleLR, best_epoch=7"
 2026-12-02 15:24:19,07_bilstm_subword_attention,test,0.607599,0.781312,0.346557,0.781027,0.454016,0.734474,0.548209,"Norm+Subword(50k)+BiLSTM+MHA(4h)+Res+LN+Pool, emb=128, hid=128, tok_drop=0.1, AdamW, OneCycleLR, best_epoch=7"
+2026-12-02 16:57:32,08_bilstm_fasttext_attention,val,0.685476,0.896374,0.471935,0.916532,0.469764,0.821885,0.536366,"FastText(300d)+Subword(10k,32d,max24)+SpatialDrop(0.35)+BiLSTM+MHA(4h)+Res+LN+Pool, disc_lr=(0.0002,0.001), AMP, best_epoch=7"
+2026-12-02 16:57:51,08_bilstm_fasttext_attention,test,0.610534,0.776116,0.347092,0.770672,0.440198,0.728552,0.600575,"FastText(300d)+Subword(10k,32d,max24)+SpatialDrop(0.35)+BiLSTM+MHA(4h)+Res+LN+Pool, disc_lr=(0.0002,0.001), AMP, best_epoch=7"
