@@ -1,0 +1,57 @@
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Testing and coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Virtual environments (Micromamba / Conda / venv)
+.venv/
+venv/
+env/
+ENV/
+
+# Machine Learning Data & Artifacts
+# Ignores all files in data/ while preserving the folder structure
+data/*
+!data/.gitkeep
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
+!data/processed/
+data/processed/*
+!data/processed/.gitkeep
+
+# Common model weights & large outputs
+# *.pt
+# *.pth
+# *.ckpt
+# *.h5
+# *.onnx
+# *.pkl
+# *.joblib
+# models/
+# checkpoints/
+# logs/
+# wandb/
+# mlruns/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+Thumbs.db
