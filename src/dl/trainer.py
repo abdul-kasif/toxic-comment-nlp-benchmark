@@ -1,0 +1,83 @@
+import torch
+from torch import nn
+
+
+def train_one_epoch(
+    model: nn.Module,
+    dataloader,
+    criterion: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+    max_grad_norm: float | None = 1.0,
+) -> float:
+    model.train()
+    total_loss = 0.0
+    total_samples = 0
+
+    for batch in dataloader:
+        input_ids = batch["input_ids"].to(device)
+        lengths = batch["lengths"]
+        labels = batch["labels"].to(device)
+
+        optimizer.zero_grad()
+        logits = model(input_ids, lengths)
+        loss = criterion(logits, labels)
+        loss.backward()
+
+        if max_grad_norm is not None:
+            nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+
+        optimizer.step()
+
+        batch_size = labels.size(0)
+        total_loss += loss.item() * batch_size
+        total_samples += batch_size
+
+    return total_loss / total_samples
+
+
+def evaluate(
+    model: nn.Module,
+    dataloader,
+    criterion: nn.Module,
+    device: torch.device,
+) -> float:
+    model.eval()
+    total_loss = 0.0
+    total_samples = 0
+
+    with torch.no_grad():
+        for batch in dataloader:
+            input_ids = batch["input_ids"].to(device)
+            lengths = batch["lengths"]
+            labels = batch["labels"].to(device)
+
+            logits = model(input_ids, lengths)
+            loss = criterion(logits, labels)
+
+            batch_size = labels.size(0)
+            total_loss += loss.item() * batch_size
+            total_samples += batch_size
+
+    return total_loss / total_samples
+
+
+def predict(
+    model: nn.Module,
+    dataloader,
+    device: torch.device,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    model.eval()
+    all_labels = []
+    all_probs = []
+
+    with torch.no_grad():
+        for batch in dataloader:
+            input_ids = batch["input_ids"].to(device)
+            lengths = batch["lengths"]
+            logits = model(input_ids, lengths)
+
+            all_labels.append(batch["labels"].cpu())
+            all_probs.append(torch.sigmoid(logits).cpu())
+
+    return torch.cat(all_labels, dim=0), torch.cat(all_probs, dim=0)

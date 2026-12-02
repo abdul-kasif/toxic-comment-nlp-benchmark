@@ -1,3 +1,4 @@
 timestamp,run_id,split,mean_pr_auc,toxic,severe_toxic,obscene,threat,insult,identity_hate,notes
 2026-12-02 10:11:25,01_tfidf_word,val,0.629463,0.870082,0.445702,0.88117,0.36933,0.780099,0.430393,"max_features=30k, ngram=(1,1), sublinear_tf=True, stop_words=None"
 2026-12-02 10:24:29,02_tfidf_word_char,val,0.676755,0.891589,0.465865,0.905894,0.460221,0.808428,0.528532,"word(1,2)=30k + char_wb(2,5)=50k, sublinear_tf=True, C=2.0"
+2026-12-02 10:41:44,03_bilstm_baseline,val,0.584726,0.876751,0.494519,0.887557,0.224626,0.782842,0.24206,"emb=100, hid=128, bs=64, lr=0.001, best_epoch=5"

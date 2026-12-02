@@ -1,0 +1,35 @@
+import pandas as pd
+import torch
+from torch.utils.data import DataLoader
+
+from src.data import LABEL_COLUMNS
+from src.dl.dataset import ToxicCommentDataset, collate_fn
+from src.dl.model import ToxicCommentBiLSTM
+from src.dl.text import build_vocabulary
+
+
+def test_vocabulary_contains_and_encode():
+    vocab = build_vocabulary(["hello world", "hello there"], min_freq=1)
+    assert "hello" in vocab
+    assert "missing_word" not in vocab
+    ids = vocab.encode(["hello", "missing_word"])
+    assert ids[1] == vocab.unk_id
+
+
+def test_bilstm_forward_handles_empty_comment():
+    df = pd.DataFrame(
+        {
+            "comment_text": ["you are terrible", "", "   ", "nice edit"],
+            **{col: [1, 0, 0, 0] for col in LABEL_COLUMNS},
+        }
+    )
+    vocab = build_vocabulary(df["comment_text"], min_freq=1)
+    dataset = ToxicCommentDataset(df, vocab, max_length=20)
+    loader = DataLoader(dataset, batch_size=4, collate_fn=collate_fn)
+
+    batch = next(iter(loader))
+    model = ToxicCommentBiLSTM(vocab_size=len(vocab), embedding_dim=16, hidden_size=8)
+    logits = model(batch["input_ids"], batch["lengths"])
+
+    assert logits.shape == (4, 6)
+    assert torch.isfinite(logits).all()
