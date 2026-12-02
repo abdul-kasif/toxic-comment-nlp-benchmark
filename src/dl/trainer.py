@@ -9,6 +9,7 @@ def train_one_epoch(
     optimizer: torch.optim.Optimizer,
     device: torch.device,
     max_grad_norm: float | None = 1.0,
+    scheduler=None,
 ) -> float:
     model.train()
     total_loss = 0.0
@@ -28,6 +29,8 @@ def train_one_epoch(
             nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
 
         optimizer.step()
+        if scheduler is not None:
+            scheduler.step()
 
         batch_size = labels.size(0)
         total_loss += loss.item() * batch_size

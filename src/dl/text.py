@@ -12,18 +12,21 @@ TOKEN_PATTERN = re.compile(
 )
 
 
-def tokenize(text: str) -> list[str]:
+def tokenize(text: str, lowercase: bool = False) -> list[str]:
     if not isinstance(text, str):
         raise TypeError("Input text must be a string.")
+    if lowercase:
+        text = text.lower()
     return TOKEN_PATTERN.findall(text)
 
 
 class Vocabulary:
-    def __init__(self, tokens: list[str]):
+    def __init__(self, tokens: list[str], lowercase: bool = False):
         self.itos = list(tokens)
         self.stoi = {token: idx for idx, token in enumerate(self.itos)}
         self.pad_id = self.stoi[PAD_TOKEN]
         self.unk_id = self.stoi[UNK_TOKEN]
+        self.lowercase = lowercase
 
     def __len__(self) -> int:
         return len(self.stoi)
@@ -45,6 +48,7 @@ def build_vocabulary(
     texts: Iterable[str],
     min_freq: int = 2,
     max_vocab_size: int | None = 30_000,
+    lowercase: bool = False,
 ) -> Vocabulary:
     if min_freq < 1:
         raise ValueError("min_freq must be at least 1.")
@@ -53,7 +57,7 @@ def build_vocabulary(
 
     token_counts: Counter[str] = Counter()
     for text in texts:
-        token_counts.update(tokenize(text))
+        token_counts.update(tokenize(text, lowercase=lowercase))
 
     filtered = [
         (token, freq) for token, freq in token_counts.items() if freq >= min_freq
@@ -63,4 +67,7 @@ def build_vocabulary(
     if max_vocab_size is not None:
         filtered = filtered[: max_vocab_size - len(SPECIAL_TOKENS)]
 
-    return Vocabulary(SPECIAL_TOKENS + [token for token, _ in filtered])
+    return Vocabulary(
+        SPECIAL_TOKENS + [token for token, _ in filtered],
+        lowercase=lowercase,
+    )

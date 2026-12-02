@@ -4,7 +4,11 @@ from torch.utils.data import DataLoader
 
 from src.data import LABEL_COLUMNS
 from src.dl.dataset import ToxicCommentDataset, collate_fn
-from src.dl.model import ToxicCommentBiLSTM, ToxicCommentBiLSTMPooled
+from src.dl.model import (
+    ToxicCommentBiLSTM,
+    ToxicCommentBiLSTMAttention,
+    ToxicCommentBiLSTMPooled,
+)
 from src.dl.text import build_vocabulary
 
 
@@ -94,6 +98,33 @@ def test_bilstm_pooled_forward_handles_empty_comment():
     batch = next(iter(loader))
     model = ToxicCommentBiLSTMPooled(
         vocab_size=len(vocab), embedding_dim=16, hidden_size=8
+    )
+    logits = model(batch["input_ids"], batch["lengths"])
+
+    assert logits.shape == (4, 6)
+    assert torch.isfinite(logits).all()
+
+
+def test_bilstm_attention_forward_and_augmentation():
+    torch.manual_seed(42)
+    df = pd.DataFrame(
+        {
+            "comment_text": ["YOU ARE TERRIBLE", "", "   ", "nice edit here"],
+            **{col: [1, 0, 0, 0] for col in LABEL_COLUMNS},
+        }
+    )
+    vocab = build_vocabulary(df["comment_text"], min_freq=1, lowercase=True)
+    assert "you" in vocab
+
+    dataset = ToxicCommentDataset(df, vocab, max_length=20, token_dropout_prob=0.2)
+    loader = DataLoader(dataset, batch_size=4, collate_fn=collate_fn)
+
+    batch = next(iter(loader))
+    model = ToxicCommentBiLSTMAttention(
+        vocab_size=len(vocab),
+        embedding_dim=16,
+        hidden_size=8,
+        num_heads=4,
     )
     logits = model(batch["input_ids"], batch["lengths"])
 
